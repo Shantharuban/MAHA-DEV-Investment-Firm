@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0D0D0D">
+<title>MAHA DEV Investment — AI Expert Live Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+/* ─────────────────────────────────
+   THEME VARIABLES
+───────────────────────────────── */
+:root[data-theme="dark"] {
+  --bg:       #0D0D0D;
+  --bg2:      #141414;
+  --bg3:      #1C1C1C;
+  --bg4:      #242424;
+  --surface:  #141414;
+  --text:     #FFFFFF;
+  --text2:    rgba(255,255,255,0.75);
+  --muted:    #888888;
+  --border:   rgba(245,197,24,0.15);
+  --border2:  rgba(255,255,255,0.05);
+  --gold:     #F5C518;
+  --gold2:    #FFD700;
+  --gold3:    #D4A800;
+  --green:    #00C853;
+  --red:      #FF3D57;
+  --cardhover: rgba(245,197,24,0.04);
+  --shadow:   0 10px 40px rgba(0,0,0,0.5);
+  --flash:    rgba(245,197,24,0.15);
+  --overlay:  rgba(13,13,13,0.85);
+}
+
+:root[data-theme="light"] {
+  --bg:       #F8F6F0;
+  --bg2:      #FFFFFF;
+  --bg3:      #FAFAFA;
+  --bg4:      #F0EFE8;
+  --surface:  #FFFFFF;
+  --text:     #1A1A1A;
+  --text2:    rgba(26,26,26,0.75);
+  --muted:    #888888;
+  --border:   rgba(212,168,0,0.25);
+  --border2:  rgba(0,0,0,0.06);
+  --gold:     #D4A800;
+  --gold2:    #F5C518;
+  --gold3:    #B8900C;
+  --green:    #00A843;
+  --red:      #E5334A;
+  --cardhover: rgba(245,197,24,0.08);
+  --shadow:   0 8px 30px rgba(0,0,0,0.08);
+  --flash:    rgba(245,197,24,0.25);
+  --overlay:  rgba(255,255,255,0.9);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+  position: relative;
+}
+
+/* ─────────────────────────────────
+   ANIMATED BACKGROUND
+───────────────────────────────── */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Grid pattern */
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border2) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  animation: gridPan 40s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes gridPan {
+  0%   { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+/* Glowing orbs */
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.25;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+
+.bg-orb-1 {
+  top: -100px; left: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+}
+
+.bg-orb-2 {
+  bottom: -200px; right: -150px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--gold2) 0%, transparent 70%);
+  animation-delay: -10s;
+}
+
+.bg-orb-3 {
+  top: 40%; left: 50%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--gold3) 0%, transparent 70%);
+  animation-delay: -5s;
+  opacity: 0.15;
+}
+
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%     { transform: translate(80px,-60px) scale(1.15); }
+  66%     { transform: translate(-60px,80px) scale(0.9); }
+}
+
+/* Falling candlesticks */
+.candle {
+  position: absolute;
+  width: 6px;
+  background: var(--gold);
+  opacity: 0.12;
+  animation: candleFall linear infinite;
+  border-radius: 1px;
+}
+
+.candle.red { background: var(--red); }
+.candle.green { background: var(--green); }
+
+.candle::before, .candle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: inherit;
+  transform: translateX(-50%);
+}
+
+.candle::before { top: -12px; height: 12px; }
+.candle::after  { bottom: -12px; height: 12px; }
+
+@keyframes candleFall {
+  0%   { transform: translateY(-100vh) rotate(0); opacity: 0; }
+  10%  { opacity: 0.15; }
+  90%  { opacity: 0.15; }
+  100% { transform: translateY(100vh) rotate(0); opacity: 0; }
+}
+
+/* SVG chart line */
+.bg-chart {
+  position: absolute;
+  bottom: 10%;
+  left: 0; right: 0;
+  width: 100%;
+  height: 200px;
+  opacity: 0.08;
+}
+
+.bg-chart path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-dasharray: 1500;
+  stroke-dashoffset: 1500;
+  animation: drawChart 8s linear infinite;
+}
+
+@keyframes drawChart {
+  0%   { stroke-dashoffset: 1500; }
+  50%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1500; }
+}
+
+/* Floating price tickers */
+.price-tag {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  opacity: 0.15;
+  animation: priceFloat 15s linear infinite;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+@keyframes priceFloat {
+  0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10%  { opacity: 0.2; }
+  90%  { opacity: 0.2; }
+  100% { transform: translateY(-100vh) translateX(30px); opacity: 0; }
+}
+
+/* ─────────────────────────────────
+   SCROLLBAR
+───────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--gold3); border-radius: 3px; }
+
+/* ─────────────────────────────────
+   NAVBAR
+───────────────────────────────── */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 68px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nav-logo {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--gold3), var(--gold2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: #1A1A1A;
+  box-shadow: 0 4px 20px rgba(245,197,24,0.3);
+  animation: logoGlow 3s ease-in-out infinite;
+}
+
+@keyframes logoGlow {
+  0%,100% { box-shadow: 0 4px 20px rgba(245,197,24,0.3); }
+  50%     { box-shadow: 0 4px 35px rgba(245,197,24,0.6); }
+}
+
+.nav-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.nav-title span { color: var(--gold); }
+
+.nav-subtitle {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  width: 48px; height: 26px;
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.theme-toggle-knob {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold3), var(--gold2));
+  transition: transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #1A1A1A;
+}
+
+:root[data-theme="light"] .theme-toggle-knob {
+  transform: translateX(22px);
+}
+
+/* Status pill */
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,200,83,0.1);
+  border: 1px solid rgba(0,200,83,0.3);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  transition: all 0.3s;
+}
+
+.status-pill.offline {
+  background: rgba(255,61,87,0.1);
+  border-color: rgba(255,61,87,0.3);
+  color: var(--red);
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.5s infinite;
+  box-shadow: 0 0 10px var(--green);
+}
+
+.status-pill.offline .status-dot {
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(1.3); }
+}
+
+.nav-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ─────────────────────────────────
+   MAIN CONTENT
+───────────────────────────────── */
+.main {
+  padding: 28px 32px;
+  max-width: 1600px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Section label */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold3);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label::after {
+  content:'';
+  flex:1;
+  height:1px;
+  background: var(--border);
+}
+
+/* Info bar */
+.info-bar {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 22px;
+  margin-bottom: 24px;
+  font-size: 11px;
+  color: var(--muted);
+  backdrop-filter: blur(10px);
+}
+
+.info-bar-item strong {
+  color: var(--text);
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+/* ─────────────────────────────────
+   ACCOUNT CARDS
+───────────────────────────────── */
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.acc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.acc-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.acc-card::before {
+  content:'';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold3), var(--gold2), var(--gold3));
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.acc-card.highlight {
+  background: linear-gradient(135deg, rgba(245,197,24,0.12), rgba(245,197,24,0.02));
+  border-color: rgba(245,197,24,0.4);
+}
+
+:root[data-theme="light"] .acc-card.highlight {
+  background: linear-gradient(135deg, rgba(245,197,24,0.15), rgba(245,197,24,0.05));
+}
+
+.acc-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.acc-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 4px;
+  transition: color 0.3s;
+}
+
+.acc-card.highlight .acc-value { font-size: 30px; }
+
+.acc-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.acc-value.positive { color: var(--green); }
+.acc-value.negative { color: var(--red); }
+
+.acc-icon {
+  position: absolute;
+  top: 18px; right: 18px;
+  font-size: 22px;
+  opacity: 0.15;
+}
+
+/* ─────────────────────────────────
+   STATS ROW
+───────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-mini {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.stat-mini:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.stat-mini-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.stat-mini-val.g { color: var(--green); }
+.stat-mini-val.r { color: var(--red); }
+.stat-mini-val.y { color: var(--gold); }
+
+.stat-mini-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─────────────────────────────────
+   WIN RATE BAR
+───────────────────────────────── */
+.winrate-bar-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.winrate-label {
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 80px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.winrate-track {
+  flex: 1;
+  min-width: 150px;
+  height: 12px;
+  background: rgba(255,61,87,0.15);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.winrate-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold3), var(--gold2), var(--green));
+  background-size: 200% 100%;
+  border-radius: 10px;
+  transition: width 1s ease;
+  animation: barShine 3s linear infinite;
+}
+
+@keyframes barShine {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.winrate-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+  min-width: 55px;
+  text-align: right;
+}
+
+/* ─────────────────────────────────
+   TABLES
+───────────────────────────────── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  backdrop-filter: blur(10px);
+}
+
+.table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.table-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-badge {
+  background: rgba(245,197,24,0.12);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+thead th {
+  background: var(--bg3);
+  padding: 12px 16px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border2);
+  transition: background 0.2s;
+}
+
+tbody tr:hover { background: var(--cardhover); }
+tbody tr:last-child { border-bottom: none; }
+
+tbody td {
+  padding: 13px 16px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+.td-symbol {
+  font-weight: 700;
+  color: var(--text) !important;
+  font-size: 13px !important;
+}
+
+.badge-buy, .badge-sell {
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: inline-block;
+}
+
+.badge-buy {
+  background: rgba(0,200,83,0.15);
+  border: 1px solid rgba(0,200,83,0.35);
+  color: var(--green);
+}
+
+.badge-sell {
+  background: rgba(255,61,87,0.15);
+  border: 1px solid rgba(255,61,87,0.35);
+  color: var(--red);
+}
+
+.profit-pos { color: var(--green) !important; font-weight: 700; }
+.profit-neg { color: var(--red)   !important; font-weight: 700; }
+
+/* Empty state */
+.empty-state {
+  padding: 50px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.empty-state-text { font-size: 13px; }
+
+/* ─────────────────────────────────
+   AI PANEL FULL WIDTH
+───────────────────────────────── */
+.ai-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* ─────────────────────────────────
+   AI EXPERT PANEL
+───────────────────────────────── */
+.ai-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 28px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.ai-panel::before {
+  content:'';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  background: linear-gradient(135deg, var(--gold3), transparent, var(--gold2));
+  border-radius: 16px;
+  z-index: -1;
+  opacity: 0.4;
+}
+
+.ai-header {
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.ai-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--gold3), var(--gold2));
+  color: #1A1A1A;
+  padding: 4px 14px;
+  border-radius: 50px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.ai-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 4px;
+  text-shadow: 0 0 30px rgba(245,197,24,0.3);
+}
+
+.ai-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Neural network pulse under name */
+.ai-pulse {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  margin-bottom: 4px;
+}
+
+.ai-pulse-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: aiPulse 1.5s ease-in-out infinite;
+}
+
+.ai-pulse-dot:nth-child(2) { animation-delay: 0.2s; }
+.ai-pulse-dot:nth-child(3) { animation-delay: 0.4s; }
+.ai-pulse-dot:nth-child(4) { animation-delay: 0.6s; }
+.ai-pulse-dot:nth-child(5) { animation-delay: 0.8s; }
+
+@keyframes aiPulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.6); box-shadow: 0 0 10px var(--gold); }
+}
+
+.ai-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg3);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  transition: all 0.3s;
+}
+
+.ai-stat:hover {
+  background: var(--cardhover);
+  border: 1px solid var(--border);
+}
+
+.ai-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ai-stat-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ai-stat.active {
+  background: rgba(0,200,83,0.08);
+  border: 1px solid rgba(0,200,83,0.2);
+}
+
+.ai-stat.active .ai-stat-val {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.ai-disclaimer {
+  margin-top: 20px;
+  padding: 14px;
+  background: rgba(245,197,24,0.06);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.ai-disclaimer strong { color: var(--gold); }
+
+/* ─────────────────────────────────
+   FOOTER
+───────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─────────────────────────────────
+   FLASH ANIMATION
+───────────────────────────────── */
+@keyframes flashUpdate {
+  0%   { background: var(--flash); }
+  100% { background: transparent; }
+}
+
+.flash { animation: flashUpdate 0.6s ease; }
+
+/* ─────────────────────────────────
+   CONNECTING OVERLAY
+───────────────────────────────── */
+#connecting {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  gap: 20px;
+  transition: opacity 0.5s;
+}
+
+.spin {
+  width: 55px; height: 55px;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.connect-text {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.connect-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(245,197,24,0.5);
+}
+
+/* ─────────────────────────────────
+   MOBILE RESPONSIVE
+───────────────────────────────── */
+@media (max-width: 1024px) {
+  .ai-stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .stats-row   { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ── TABLET ── */
+@media (max-width: 768px) {
+  .navbar            { padding: 0 14px; height: 58px; }
+  .nav-logo          { width: 34px; height: 34px; font-size: 15px; border-radius: 9px; }
+  .nav-title         { font-size: 14px; }
+  .nav-subtitle      { display: none; }
+  .nav-time          { display: none; }
+  .status-pill       { padding: 5px 10px; font-size: 9px; gap: 5px; }
+  .status-dot        { width: 6px; height: 6px; }
+  .theme-toggle      { width: 40px; height: 22px; }
+  .theme-toggle-knob { width: 16px; height: 16px; font-size: 8px; }
+  :root[data-theme="light"] .theme-toggle-knob { transform: translateX(18px); }
+
+  .main              { padding: 12px; }
+
+  /* Info bar — scroll horizontally on mobile */
+  .info-bar          { flex-wrap: nowrap; overflow-x: auto; padding: 10px 14px; gap: 18px; font-size: 10px; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+  .info-bar-item:last-child { margin-left: 0; }
+
+  /* Account grid 2 col */
+  .account-grid      { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  .acc-card          { padding: 16px 12px; border-radius: 12px; }
+  .acc-value         { font-size: 20px; }
+  .acc-card.highlight .acc-value { font-size: 22px; }
+  .acc-label         { font-size: 8px; letter-spacing: 2px; }
+  .acc-sub           { font-size: 10px; }
+  .acc-icon          { font-size: 16px; top: 12px; right: 12px; }
+
+  /* Stats 2 col */
+  .stats-row         { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat-mini         { padding: 12px 8px; border-radius: 10px; }
+  .stat-mini-val     { font-size: 16px; }
+  .stat-mini-label   { font-size: 8px; }
+
+  /* Win rate */
+  .winrate-bar-wrap  { padding: 12px 14px; gap: 10px; margin-bottom: 20px; border-radius: 10px; }
+  .winrate-label     { min-width: 55px; font-size: 9px; }
+  .winrate-track     { height: 10px; }
+  .winrate-pct       { font-size: 14px; min-width: 45px; }
+
+  /* Section labels */
+  .section-label     { font-size: 9px; letter-spacing: 3px; margin-bottom: 10px; }
+
+  /* Tables */
+  .table-wrap        { border-radius: 12px; margin-bottom: 18px; }
+  .table-head        { padding: 12px 14px; }
+  .table-title       { font-size: 13px; }
+  .table-badge       { font-size: 10px; padding: 3px 10px; }
+  thead th           { padding: 10px 10px; font-size: 8px; letter-spacing: 2px; }
+  tbody td           { padding: 10px 10px; font-size: 11px; }
+  table              { min-width: 520px; }
+
+  /* AI Panel */
+  .ai-panel          { padding: 20px 16px; border-radius: 12px; }
+  .ai-name           { font-size: 22px; }
+  .ai-badge          { font-size: 8px; }
+  .ai-tag            { font-size: 9px; }
+  .ai-stat           { padding: 10px 12px; }
+  .ai-stat-label     { font-size: 11px; }
+  .ai-stat-val       { font-size: 11px; }
+  .ai-disclaimer     { font-size: 9px; margin-top: 14px; padding: 12px; }
+
+  /* Kill heavy animations */
+  .candle            { display: none; }
+  .price-tag         { display: none; }
+  .bg-orb            { opacity: 0.12; filter: blur(60px); }
+}
+
+/* ── SMALL PHONE ── */
+@media (max-width: 480px) {
+  .navbar            { padding: 0 10px; height: 54px; }
+  .nav-brand         { gap: 8px; }
+  .nav-logo          { width: 30px; height: 30px; font-size: 14px; }
+  .nav-title         { font-size: 13px; }
+  .nav-right         { gap: 8px; }
+
+  .main              { padding: 10px; }
+
+  .account-grid      { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .acc-card          { padding: 14px 10px; border-radius: 10px; }
+  .acc-value         { font-size: 18px; }
+  .acc-card.highlight .acc-value { font-size: 20px; }
+  .acc-icon          { display: none; }
+
+  .stats-row         { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .stat-mini-val     { font-size: 15px; }
+
+  .info-bar          { gap: 14px; font-size: 9px; }
+
+  /* Compact win-rate on tiny screens */
+  .winrate-bar-wrap  { flex-wrap: wrap; }
+  .winrate-label     { width: 100%; }
+  .winrate-pct       { min-width: auto; }
+
+  .footer            { font-size: 8px; letter-spacing: 1px; padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     ANIMATED BACKGROUND
+═══════════════════════════════════ -->
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+
+  <!-- SVG Chart Line -->
+  <svg class="bg-chart" viewBox="0 0 1500 200" preserveAspectRatio="none">
+    <path d="M0,120 C150,80 250,160 400,100 C550,40 700,180 850,120 C1000,60 1150,160 1300,90 C1400,50 1450,120 1500,100" />
+  </svg>
+
+  <!-- Candlesticks container -->
+  <div id="candleContainer"></div>
+
+  <!-- Price tags container -->
+  <div id="priceContainer"></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     CONNECTING OVERLAY
+═══════════════════════════════════ -->
+<div id="connecting">
+  <div class="connect-logo">MAHA DEV</div>
+  <div class="spin"></div>
+  <div class="connect-text">Connecting to AI Expert...</div>
+</div>
+
+<!-- ═══════════════════════════════════
+     NAVBAR
+═══════════════════════════════════ -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">M</div>
+    <div>
+      <div class="nav-title">MAHA DEV <span>Investment</span></div>
+      <div class="nav-subtitle">AI Expert · Live Dashboard</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="status-pill" id="statusPill">
+      <div class="status-dot"></div>
+      <span id="statusText">LIVE</span>
+    </div>
+    <div class="nav-time" id="clockEl">--:--:--</div>
+    <div class="theme-toggle" id="themeToggle" title="Toggle Theme">
+      <div class="theme-toggle-knob" id="themeKnob">🌙</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════ -->
+<div class="main">
+
+  <!-- Info Bar -->
+  <div class="info-bar" id="infoBar">
+    <div class="info-bar-item">Account <strong id="ib-login">---</strong></div>
+    <div class="info-bar-item">Name <strong id="ib-name">---</strong></div>
+    <div class="info-bar-item">Broker <strong id="ib-broker">---</strong></div>
+    <div class="info-bar-item">Server <strong id="ib-server">---</strong></div>
+    <div class="info-bar-item">Leverage <strong id="ib-leverage">---</strong></div>
+    <div class="info-bar-item">Currency <strong id="ib-currency">---</strong></div>
+    <div class="info-bar-item" style="margin-left:auto;">Updated <strong id="ib-updated" style="color:var(--gold);">---</strong></div>
+  </div>
+
+  <!-- Account Cards -->
+  <div class="section-label">Portfolio Overview</div>
+  <div class="account-grid">
+
+    <div class="acc-card highlight">
+      <div class="acc-icon">💰</div>
+      <div class="acc-label">Balance</div>
+      <div class="acc-value" id="card-balance">---</div>
+      <div class="acc-sub" id="card-currency">USD</div>
+    </div>
+
+    <div class="acc-card">
+      <div class="acc-icon">📊</div>
+      <div class="acc-label">Equity</div>
+      <div class="acc-value" id="card-equity">---</div>
+      <div class="acc-sub">Account Equity</div>
+    </div>
+
+    <div class="acc-card">
+      <div class="acc-icon">📈</div>
+      <div class="acc-label">Floating P/L</div>
+      <div class="acc-value" id="card-profit">---</div>
+      <div class="acc-sub">Open Positions</div>
+    </div>
+
+    <div class="acc-card">
+      <div class="acc-icon">🔓</div>
+      <div class="acc-label">Free Margin</div>
+      <div class="acc-value" id="card-freemargin">---</div>
+      <div class="acc-sub">Available</div>
+    </div>
+
+    <div class="acc-card">
+      <div class="acc-icon">🔒</div>
+      <div class="acc-label">Used Margin</div>
+      <div class="acc-value" id="card-margin">---</div>
+      <div class="acc-sub">Locked</div>
+    </div>
+
+    <div class="acc-card">
+      <div class="acc-icon">⚡</div>
+      <div class="acc-label">Margin Level</div>
+      <div class="acc-value" id="card-marginlevel">---</div>
+      <div class="acc-sub">Safety Level</div>
+    </div>
+
+  </div>
+
+  <!-- Stats Row -->
+  <div class="section-label">Performance Stats (30 Days)</div>
+  <div class="stats-row">
+    <div class="stat-mini">
+      <div class="stat-mini-val y" id="stat-total">--</div>
+      <div class="stat-mini-label">Total Trades</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val g" id="stat-wins">--</div>
+      <div class="stat-mini-label">Winning</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val r" id="stat-losses">--</div>
+      <div class="stat-mini-label">Losing</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val y" id="stat-pf">--</div>
+      <div class="stat-mini-label">Profit Factor</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val g" id="stat-gprofit">--</div>
+      <div class="stat-mini-label">Gross Profit</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val r" id="stat-gloss">--</div>
+      <div class="stat-mini-label">Gross Loss</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val y" id="stat-net">--</div>
+      <div class="stat-mini-label">Net Profit</div>
+    </div>
+  </div>
+
+  <!-- Win Rate Bar -->
+  <div class="winrate-bar-wrap">
+    <div class="winrate-label">Win Rate</div>
+    <div class="winrate-track">
+      <div class="winrate-fill" id="winrateFill" style="width:0%"></div>
+    </div>
+    <div class="winrate-pct" id="winratePct">0%</div>
+  </div>
+
+  <!-- Open Positions -->
+  <div class="section-label">Open Positions</div>
+  <div class="table-wrap">
+    <div class="table-head">
+      <div class="table-title">▶ Live Open Trades</div>
+      <div class="table-badge" id="openCount">0 Positions</div>
+    </div>
+    <div class="table-scroll" id="openTableWrap">
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-text">No open positions right now</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Expert Info -->
+  <div>
+      <div class="section-label">AI Expert Info</div>
+      <div class="ai-panel">
+
+        <div class="ai-header">
+          <div class="ai-badge">◆ Powered by AI</div>
+          <div class="ai-name">MAHA AI Expert</div>
+          <div class="ai-tag">Intelligent Trading Engine</div>
+          <div class="ai-pulse">
+            <div class="ai-pulse-dot"></div>
+            <div class="ai-pulse-dot"></div>
+            <div class="ai-pulse-dot"></div>
+            <div class="ai-pulse-dot"></div>
+            <div class="ai-pulse-dot"></div>
+          </div>
+        </div>
+
+        <div class="ai-stats-grid">
+          <div class="ai-stat">
+            <span class="ai-stat-label">Strategy</span>
+            <span class="ai-stat-val">Adaptive Scalping</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-label">Pairs Monitored</span>
+            <span class="ai-stat-val">Multi-Currency</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-label">Risk Management</span>
+            <span class="ai-stat-val">Conservative</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-label">Decision Engine</span>
+            <span class="ai-stat-val">Neural Network</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-label">Trading Hours</span>
+            <span class="ai-stat-val">24 / 5</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-label">Refresh Rate</span>
+            <span class="ai-stat-val">2 Seconds</span>
+          </div>
+          <div class="ai-stat active">
+            <span class="ai-stat-label">AI Status</span>
+            <span class="ai-stat-val" id="botStatus">● ACTIVE</span>
+          </div>
+        </div>
+
+        <div class="ai-disclaimer">
+          ⚠ This dashboard is for informational purposes only.
+          Past performance does not guarantee future results.
+          <strong>MAHA DEV Investment — Confidential</strong>
+        </div>
+
+      </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  MAHA DEV Investment · AI Expert · Live Dashboard · Powered by MT5
+</div>
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+const DATA_URL   = 'data.json';
+const REFRESH_MS = 2000;
+let   firstLoad  = true;
+let   prevBalance = null;
+
+// ── Theme Toggle ──
+const themeToggle = document.getElementById('themeToggle');
+const themeKnob   = document.getElementById('themeKnob');
+const htmlEl      = document.documentElement;
+
+function applyTheme(theme) {
+  htmlEl.setAttribute('data-theme', theme);
+  themeKnob.textContent = theme === 'dark' ? '🌙' : '☀️';
+  document.querySelector('meta[name="theme-color"]').setAttribute(
+    'content', theme === 'dark' ? '#0D0D0D' : '#F8F6F0'
+  );
+  localStorage.setItem('mahadev-theme', theme);
+}
+
+// Load saved theme or default to dark
+const savedTheme = localStorage.getItem('mahadev-theme') || 'dark';
+applyTheme(savedTheme);
+
+themeToggle.addEventListener('click', () => {
+  const current = htmlEl.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+// ── Background Animations ──
+function spawnCandles() {
+  const container = document.getElementById('candleContainer');
+  const colors = ['green', 'red', ''];
+  for (let i = 0; i < 15; i++) {
+    const c = document.createElement('div');
+    c.className = 'candle ' + colors[Math.floor(Math.random()*colors.length)];
+    const height = 30 + Math.random() * 80;
+    c.style.height    = height + 'px';
+    c.style.left      = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (15 + Math.random() * 20) + 's';
+    c.style.animationDelay    = (Math.random() * 15) + 's';
+    container.appendChild(c);
+  }
+}
+
+function spawnPrices() {
+  const container = document.getElementById('priceContainer');
+  const samples = ['EUR/USD 1.0945', 'GBP/USD 1.2734', 'USD/JPY 149.82',
+                   'XAU/USD 2043.50', 'EUR/GBP 0.8702', 'USD/CHF 0.7893',
+                   'BTC/USD 43250', 'AUD/USD 0.6412', 'NZD/USD 0.5987'];
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'price-tag';
+    p.textContent = samples[Math.floor(Math.random() * samples.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (15 + Math.random() * 20) + 's';
+    p.style.animationDelay    = (Math.random() * 15) + 's';
+    container.appendChild(p);
+  }
+}
+
+// Only spawn animations on non-mobile
+if (window.innerWidth > 768) {
+  spawnCandles();
+  spawnPrices();
+}
+
+// ── Clock ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockEl').textContent =
+    now.toLocaleTimeString('en-GB', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Helpers ──
+function fmt(n, decimals = 2) {
+  if (n == null || n === '') return '---';
+  return parseFloat(n).toFixed(decimals);
+}
+
+function fmtMoney(n) {
+  if (n == null) return '---';
+  const v = parseFloat(n);
+  return (v >= 0 ? '+' : '') + v.toFixed(2);
+}
+
+function setStatus(online) {
+  const pill = document.getElementById('statusPill');
+  const text = document.getElementById('statusText');
+  const bot  = document.getElementById('botStatus');
+  if (online) {
+    pill.className = 'status-pill';
+    text.textContent = 'LIVE';
+    bot.textContent = '● ACTIVE';
+    bot.style.color = 'var(--green)';
+  } else {
+    pill.className = 'status-pill offline';
+    text.textContent = 'OFFLINE';
+    bot.textContent = '○ OFFLINE';
+    bot.style.color = 'var(--red)';
+  }
+}
+
+function colorProfit(el, val) {
+  el.classList.remove('positive','negative');
+  if (val > 0) el.classList.add('positive');
+  else if (val < 0) el.classList.add('negative');
+}
+
+function flashEl(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+
+// ── Render Account ──
+function renderAccount(acc) {
+  if (!acc || !acc.balance) return;
+
+  const balEl = document.getElementById('card-balance');
+  const eqEl  = document.getElementById('card-equity');
+  const prEl  = document.getElementById('card-profit');
+  const fmEl  = document.getElementById('card-freemargin');
+  const mgEl  = document.getElementById('card-margin');
+  const mlEl  = document.getElementById('card-marginlevel');
+
+  balEl.textContent = fmt(acc.balance);
+  eqEl.textContent  = fmt(acc.equity);
+  prEl.textContent  = fmtMoney(acc.profit);
+  fmEl.textContent  = fmt(acc.free_margin);
+  mgEl.textContent  = fmt(acc.margin);
+  mlEl.textContent  = fmt(acc.margin_level) + '%';
+
+  document.getElementById('card-currency').textContent = acc.currency || 'USD';
+
+  colorProfit(prEl, acc.profit);
+  colorProfit(eqEl, acc.equity - acc.balance);
+
+  if (prevBalance !== null && prevBalance !== acc.balance) {
+    flashEl('card-balance');
+    flashEl('card-equity');
+  }
+  prevBalance = acc.balance;
+
+  document.getElementById('ib-login').textContent    = acc.login    || '---';
+  document.getElementById('ib-name').textContent     = acc.name     || '---';
+  document.getElementById('ib-broker').textContent   = acc.broker   || '---';
+  document.getElementById('ib-server').textContent   = acc.server   || '---';
+  document.getElementById('ib-leverage').textContent = '1:' + (acc.leverage || '---');
+  document.getElementById('ib-currency').textContent = acc.currency || '---';
+}
+
+// ── Render Stats ──
+function renderStats(s) {
+  if (!s) return;
+
+  const total = s.total_trades || 0;
+  const wins  = s.wins  || 0;
+  const losses= s.losses|| 0;
+  const wr    = s.win_rate || 0;
+  const pf    = s.profit_factor || 0;
+  const gp    = s.gross_profit  || 0;
+  const gl    = s.gross_loss    || 0;
+  const net   = s.net_profit    || 0;
+
+  document.getElementById('stat-total').textContent   = total;
+  document.getElementById('stat-wins').textContent    = wins;
+  document.getElementById('stat-losses').textContent  = losses;
+  document.getElementById('stat-pf').textContent      = fmt(pf);
+  document.getElementById('stat-gprofit').textContent = (gp >= 0 ? '+' : '') + fmt(gp);
+  document.getElementById('stat-gloss').textContent   = fmt(gl);
+
+  const netEl = document.getElementById('stat-net');
+  netEl.textContent = (net >= 0 ? '+' : '') + fmt(net);
+  netEl.className   = 'stat-mini-val ' + (net >= 0 ? 'g' : 'r');
+
+  // Win rate bar — clamp between 0–100
+  const wrClamped = Math.min(100, Math.max(0, wr));
+  document.getElementById('winrateFill').style.width = wrClamped + '%';
+  document.getElementById('winratePct').textContent  = wrClamped.toFixed(1) + '%';
+
+  // Colour stats
+  document.getElementById('stat-wins').className    = 'stat-mini-val g';
+  document.getElementById('stat-losses').className  = 'stat-mini-val r';
+  document.getElementById('stat-gprofit').className = 'stat-mini-val g';
+  document.getElementById('stat-gloss').className   = 'stat-mini-val r';
+  document.getElementById('stat-pf').className      = pf >= 1 ? 'stat-mini-val g' : 'stat-mini-val r';
+}
+
+// ── Render Positions ──
+function renderPositions(positions) {
+  const wrap    = document.getElementById('openTableWrap');
+  const countEl = document.getElementById('openCount');
+  countEl.textContent = (positions?.length || 0) + ' Positions';
+
+  if (!positions || positions.length === 0) {
+    wrap.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <div class="empty-state-text">No open positions right now — AI is analyzing the market</div>
+    </div>`;
+    return;
+  }
+
+  const rows = positions.map(p => {
+    const cls = p.profit >= 0 ? 'profit-pos' : 'profit-neg';
+    const badge = p.type === 'BUY'
+      ? '<span class="badge-buy">BUY</span>'
+      : '<span class="badge-sell">SELL</span>';
+    const sign = p.profit >= 0 ? '+' : '';
+    return `<tr>
+      <td class="td-symbol">${p.symbol}</td>
+      <td>${badge}</td>
+      <td>${p.volume}</td>
+      <td>${p.open_price}</td>
+      <td>${p.current_price}</td>
+      <td class="${cls}">${sign}${fmt(p.profit)}</td>
+      <td style="color:var(--muted)">${fmt(p.swap)}</td>
+      <td style="color:var(--muted); font-size:11px">${p.open_time}</td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th>Symbol</th><th>Type</th><th>Volume</th>
+      <th>Open</th><th>Current</th><th>Profit</th>
+      <th>Swap</th><th>Opened</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// ── Render History ──
+function renderHistory(history) {
+  const wrap    = document.getElementById('histTableWrap');
+  const countEl = document.getElementById('histCount');
+
+  // history from Python now contains only CLOSING deals (entry=OUT)
+  const trades = (history || []).slice(0, 30);
+  countEl.textContent = trades.length + ' Closed Trades';
+
+  if (trades.length === 0) {
+    wrap.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📜</div>
+      <div class="empty-state-text">No closed trades yet in last 30 days</div>
+    </div>`;
+    return;
+  }
+
+  const rows = trades.map(d => {
+    const profitCls  = d.profit  >= 0 ? 'profit-pos' : 'profit-neg';
+    const totalCls   = d.total   >= 0 ? 'profit-pos' : 'profit-neg';
+    const profitSign = d.profit  >= 0 ? '+' : '';
+    const totalSign  = d.total   >= 0 ? '+' : '';
+    const badge = d.type === 'BUY'
+      ? '<span class="badge-buy">BUY</span>'
+      : '<span class="badge-sell">SELL</span>';
+
+    // Format time to be shorter on display
+    const timeShort = d.time ? d.time.replace('T',' ').substring(0,16) : '---';
+
+    return `<tr>
+      <td class="td-symbol">${d.symbol}</td>
+      <td>${badge}</td>
+      <td>${d.volume}</td>
+      <td>${fmt(d.price, 5)}</td>
+      <td class="${profitCls}">${profitSign}${fmt(d.profit)}</td>
+      <td style="color:var(--muted); font-size:10px">${fmt(d.commission)}</td>
+      <td class="${totalCls}" style="font-weight:700">${totalSign}${fmt(d.total)}</td>
+      <td style="color:var(--muted); font-size:10px">${timeShort}</td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th>Symbol</th>
+      <th>Dir</th>
+      <th>Lot</th>
+      <th>Close Price</th>
+      <th>Profit</th>
+      <th>Comm.</th>
+      <th>Net</th>
+      <th>Closed At</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// ── Main Fetch ──
+async function fetchData() {
+  try {
+    const res = await fetch(DATA_URL + '?t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    if (data.status === 'ERROR') { setStatus(false); return; }
+
+    setStatus(true);
+    renderAccount(data.account);
+    renderStats(data.stats);
+    renderPositions(data.positions);
+
+    document.getElementById('ib-updated').textContent = data.timestamp || '---';
+
+    if (firstLoad) {
+      const overlay = document.getElementById('connecting');
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.style.display = 'none', 500);
+      firstLoad = false;
+    }
+  } catch (err) {
+    console.warn('Fetch error:', err.message);
+    if (firstLoad) {
+      document.getElementById('connecting').querySelector('.connect-text').textContent =
+        'Waiting for data.json...';
+    } else {
+      setStatus(false);
+    }
+  }
+}
+
+fetchData();
+setInterval(fetchData, REFRESH_MS);
+</script>
+</body>
+</html>
